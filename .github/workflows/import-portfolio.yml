@@ -1,0 +1,126 @@
+name: Import portfolio source
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-portfolio.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: initial-portfolio-import
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.repository == 'hassan5542/hassan5542.github.io' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve and verify the approved portfolio source
+        shell: bash
+        run: |
+          if [ -e index.html ]; then
+            echo 'Portfolio already imported; refusing to overwrite existing source.'
+            exit 0
+          fi
+          python3 <<'PY'
+          import base64, hashlib, pathlib, time, urllib.request, urllib.parse
+          base = 'https://hassan-chand-dev-portfolio.hassan-chand-7735.chatgpt.site/'
+          files = {
+            "about.html": "c9de2946fa4aa0dac8fcfcae1adf16ea6b692c1d92a942904dba97a3454ac4aa",
+            "contact.html": "e5a8aafd2d45842cac94a14dd195e705acb9b2cfb650e1b5e94a9ab300118de0",
+            "fonts/Manrope-OFL.txt": "58172e0c0fac2cda8a37b348164bb55e44b0e69051e557e92b1d3f6910141f7b",
+            "fonts/Manrope_400Regular.ttf": "b5e3105945aac85a820133ec66b516a4514e6fb242b31f2696b15adf43683d46",
+            "fonts/Manrope_700Bold.ttf": "42f1d9457585365aff770da0605923d5adceb8a390761c031a60ae076e93b0db",
+            "fonts/SpaceGrotesk-OFL.txt": "564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72",
+            "fonts/SpaceGrotesk_400Regular.ttf": "637578d47b0e70e02b3eb5056847dd9add17bd683234d28f5d11a6cf66ff2725",
+            "fonts/SpaceGrotesk_700Bold.ttf": "8fb63865c6afd083723dc1775548306b7751f20397bebcb79646032c598c81b9",
+            "images/crave-street-flutter-app-1.png": "b2f75aebc4c4ea674020ac48b274d892ff6a4eeb62bf568e61a467957f7a7cd7",
+            "images/crave-street-flutter-app-2.png": "e4539324050c574367bd7e1dc32495b39c48353f1a3495435f99fdd97ff967f0",
+            "images/crave-street-flutter-app-3.png": "eb6957876a89bd7c0d9eac7b605db0e8d184f91872abf9a50fc15156171d1b7f",
+            "images/crave-street-website-1.png": "06765351a4879a3c9414e7d022c1b8ff3af6ab36282854ebe266c6f40d9d6309",
+            "images/crave-street-website-2.png": "07eb76a900418db5fdc68c078f3479e731a45b3e54145224850373ef1db1882a",
+            "images/crave-street-website-3.png": "cbaaef4977c08fa27e98861f9698b515591eaeb56ddde30f1f3ee6a3853b2f80",
+            "images/eloura-1.png": "9ee5a554e20df069ab48e9b9eb2b4858c0e67f9375b5d8bdaaa2642d0361e0a5",
+            "images/eloura-2.png": "66b41ca431b66cfb2858a617341a23ee602b076d398151c6317511f2d0e3b0c3",
+            "images/eloura-3.png": "2e084d31517aed1d6767d5358cc5793357e525bb6ffdc27ab4d02f54b673b996",
+            "images/hassan-portrait.webp": "cc56fc4ba56f9c1487966bd60518ad31fa61553288787287bfe1c6d7032780a6",
+            "images/hospital-hms-1.png": "d1ca11ffee07b40140d289d282692b0eaa6dc97d5eab2a0c9b31c3b83f9aacb3",
+            "images/hospital-hms-2.png": "d857b975e1c449de9f15314c99145b523e48755f7c2bd3ab192b5a190db3bc38",
+            "images/hospital-hms-3.png": "54d0a0a99a26aee58a654a5e170ce3494e603603eccbb7090fa073ab653ad43f",
+            "images/ilmora-desktop-1.png": "25043664224740edff62eb8c8013eb8d4da5bb9f5f0ab1ebb1e337d7c11fcb9f",
+            "images/ilmora-desktop-2.png": "13d15ab4196c8eb99617969ae10656230ee7273b2e1ba8ecb7b72f1ca57d4a5b",
+            "images/ilmora-desktop-3.png": "957e219dbfeff1224c8ff6d4f342d2ae2a5b6ebd966eb9563ac8081d50e86a8a",
+            "images/ilmora-nextjs-1.png": "6a0173f1501279d7210e7a494ea6a68d86b8a86c140336a517dc1e20d89dddbd",
+            "images/ilmora-nextjs-2.png": "ca7e6f2329025f8257018f58c9d464d84bb7eeae259c6469c434993b5a8d0907",
+            "images/ilmora-nextjs-3.png": "0fea222c2f271d8c0839ef51a903a3eba58493522eacee39ba688f4cb1361f0d",
+            "images/ilmora-php-1.png": "1fa0d920d3685974246cea66d4c9e2de69c0f1126b5ec6d9e7411c611715101a",
+            "images/ilmora-php-2.png": "3d30e59b2fd6b8db138c732e7fa33b253e1d85c98da88688e8141289f3664d50",
+            "images/ilmora-php-3.png": "c8f92753a5a9f50d21abc50bd29e039e3798fccb33cb973378ed023649a2db5c",
+            "images/medicore-offline-1.png": "8795847f49f80da575e06d23c97009c1309c31e089d812e835d1a343f45a88d8",
+            "images/medicore-offline-2.png": "57dc571237b1b2b72d53149369f2b56181e0b200a70455413f10c6381347dc18",
+            "images/medicore-offline-3.png": "0136852f21ce065fb8b3197b5ff3fc5b78d248bf5ca81b333cb1e6f83c758a87",
+            "images/medicore-one-1.png": "32e2263c10683d472d6f133fb69a661bc24290475c57288edc9f84ea699ab9ce",
+            "images/medicore-one-2.png": "a8a713763b613272a7977b1b524e0def6dba81a2ea47adc521a3d072793c1a24",
+            "images/medicore-one-3.png": "d5f7acafd01edb3ac541c4db6bdce2c9589c201037d253b0e618bd2bc5d711a5",
+            "images/medicore-pharmacy-1.png": "c84f329710fd7c3f809de6c5186b3577c407c9c8db59bd09d8b8979d9c643771",
+            "images/medicore-pharmacy-2.png": "f4a26b5e9bd52834d251b00db70ca66e302b7245d8d22dec5bb24da65c8546a8",
+            "images/medicore-pharmacy-3.png": "79c08cd4f4dd0acc5338e740aaa5727f7bd967557f271a4b16053341f2f2ca50",
+            "images/medicore-web-app-1.png": "bcb1fd8158e44085e2954c51618220f01bd9e59a248baccdcff306c562f64c93",
+            "images/medicore-web-app-2.png": "f790bf78dab58cdd694aa9e9b61d54d5dca1eeb424dd9dd132c69e7d45ddc057",
+            "images/medicore-web-app-3.png": "b237e5afd56bb4712edbe58f5ec796582d969f5b5268a00b714def837472d08d",
+            "images/mobiqora-1.png": "9d250d825b32d65e48149a601e396f2dac2510f0805726bf4fb45a5bab15caee",
+            "images/mobiqora-2.png": "cd1a7ddf00c75ab01ec463f7b8c14f5c4093589a898886b0f2a4e193ddbd046d",
+            "images/mobiqora-3.png": "1cf30d6e283054e6522541c02d994d778ec3766902b204bdf4ed935291dc76ff",
+            "images/novadesk-1.webp": "b6b27c3ca697385ba6467ba30d646d2d92c4c1180716215717dd495d49afac7d",
+            "images/offline-web-pos-1.png": "eaeaf5f64c7ce2394d01f50e292988b040f4490061abe56fca6413de8a53fb3c",
+            "images/offline-web-pos-2.png": "42ec64f31c32b8101748a27eb0dc03a6d6d1345c2650b958d8e6758b3da100c6",
+            "images/offline-web-pos-3.png": "2871950418a7a7ddb8e8b6520553cc25efca638b5719c653ff0c9a210d6641e0",
+            "images/pos-point-of-sale-1.png": "01860424f853f9b8d28461a3a27b2ccaeb2e7739d9b9707117e99b1c8a34bf2b",
+            "images/pos-point-of-sale-2.png": "89a2dc873f038ca5d9622ee93f9bda70060af7bdd53ce36ea2f1a4e93c23e173",
+            "images/pos-point-of-sale-3.png": "937d3ac3f5874d15e742e6a8d46252ee2f76422eda92e8f1813f24d7538b64d3",
+            "images/pos-pro-offline-windows-pos-1.png": "4b2d478b8f56fb6a33fd897468815ec8661b49a2564af6a40dee2af8dd2f8a6f",
+            "images/pos-pro-offline-windows-pos-2.png": "6642a484fd48503228a228f061075652a941ea78a11150a967bcbddbcb111a62",
+            "images/pos-pro-offline-windows-pos-3.png": "d981ca36907911ad8bcb324fdad9fc1b6278aeb70ecf766812995366d11781be",
+            "images/quickpos-1.png": "b49f8c14abdbbf9204bea9f167d53269530a0009b69cf687722839e810010820",
+            "images/quickpos-2.png": "6c4a9284d60805782f26d2de29a87d39ec3c52f05040f2610cbdd58a6a698822",
+            "images/quickpos-3.png": "64ca5203f71720cbb630312444e80459379f718022260e7e5ff99b550db6c484",
+            "images/shoppos-1.webp": "57d70ac3d001a569618bfc162edd933a4d62d918497e7a9e91ad08136590adc0",
+            "images/shoppos-2.webp": "66b362991fb37e1fe8309aea31cb9ad62d1002ce0a0bf286bbd797f2276bdce7",
+            "images/shoppos-3.webp": "46819366b58c0e78d6c65b29e330ab880698832773dead5ce024acc3a8098b86",
+            "index.html": "ff6252bf100a6be5c9c104fdb790e30cac455ba6d660e3c9ccea029e266c6ea9",
+            "more.html": "3531504011399016e9fb5c91a9206362d3d2bcc5bdb51d7f671011af54ed4747",
+            "project.html": "8da2c3c6380080bfb0ddb68ad79e74694f46664c572106b2785802d0a29f6636",
+            "projects-data.js": "e8d88fff0ca268b7ab578e6428e75e7aa45747f1d22f0ca6b974f62539a56bc0",
+            "projects.html": "297f61fa40fca7b0e41d63e5faa70fe17c9ca13c6adf6b5fe0682ce53d8a0502",
+            "script.js": "a6311cfe6c02045d18279bee22a66785d0cb31398b280ec56ac30f516e4346d7",
+            "skills.html": "89412900fdd62255e8334b4a21acdab76e4d50de1a3269fce4c89f20f0e16dc7",
+            "style.css": "516ccbdda4d2813948b3252b213f7fbfa6700e8a64f143cc71731713b0265e9e"
+          }
+          for name, expected in files.items():
+              data = None
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen(base + urllib.parse.quote(name, safe='/'), timeout=40) as response:
+                          data = response.read()
+                      if hashlib.sha256(data).hexdigest() != expected:
+                          raise ValueError('Checksum mismatch: ' + name)
+                      break
+                  except Exception:
+                      if attempt == 2:
+                          raise
+                      time.sleep(3 * (attempt + 1))
+              target = pathlib.Path(name)
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(data)
+              print('Verified', name)
+          pathlib.Path('.nojekyll').touch()
+          pathlib.Path('README.md').write_bytes(base64.b64decode('IyBIYXNzYW4gQ2hhbmQg4oCUIFBvcnRmb2xpbwoKUGVyc29uYWwgcG9ydGZvbGlvIGJ1aWx0IHdpdGggSFRNTCwgQ1NTIGFuZCBKYXZhU2NyaXB0LiBJbmNsdWRlcyBhIHJlc3BvbnNpdmUgaG9tZSBwYWdlLCAxOCBwdWJsaWMgcHJvamVjdCBzaG93Y2FzZXMsIHByb2plY3QgZGV0YWlscyBhbmQgZ2FsbGVyaWVzLCBhYm91dCwgc2tpbGxzLCBtb3JlIHdvcmsgYW5kIGNvbnRhY3QuCgojIyBSdW4gbG9jYWxseQpPcGVuIGBpbmRleC5odG1sYCBkaXJlY3RseSwgb3Igc2VydmUgdGhpcyBmb2xkZXIgd2l0aCBhIHN0YXRpYyBzZXJ2ZXI6CmBgYApweXRob24gLW0gaHR0cC5zZXJ2ZXIgODAwMApgYGAKVGhlbiB2aXNpdCBodHRwOi8vbG9jYWxob3N0OjgwMDAuCgojIyBQdWJsaXNoIHdpdGggR2l0SHViIFBhZ2VzCjEuIFVwbG9hZCAqKmFsbCBmaWxlcyBhbmQgZm9sZGVycyBpbiB0aGlzIGZvbGRlcioqIHRvIHRoZSByb290IG9mIHRoZSByZXBvc2l0b3J5IGBoYXNzYW41NTQyL2hhc3NhbjU1NDIuZ2l0aHViLmlvYC4KMi4gSW4gU2V0dGluZ3Mg4oaSIFBhZ2VzLCBzZWxlY3QgRGVwbG95IGZyb20gYSBicmFuY2gg4oaSIG1haW4g4oaSIC8gKHJvb3QpLCBhbmQgU2F2ZS4KMy4gT3BlbiBodHRwczovL2hhc3NhbjU1NDIuZ2l0aHViLmlvIG9uY2UgZGVwbG95bWVudCBzdWNjZWVkcy4KCk5vIGJ1aWxkIHN0ZXAsIGRlcGVuZGVuY2llcywgQVBJIGtleSBvciBiYWNrZW5kIGlzIHJlcXVpcmVkLiBgLm5vamVreWxsYCB0ZWxscyBHaXRIdWIgUGFnZXMgdG8gc2VydmUgdGhlIGZpbGVzIGFzLWlzLgoKUmVzcG9uc2l2ZSBsYXlvdXQgY2hlY2tlZCBvbiBzZXZlbiBwYWdlIHJvdXRlcyBhdCAzMjAsIDM3NSwgNDMwIGFuZCA3NjggcHggaWZyYW1lIHdpZHRocy4gR2FsbGVyaWVzLCBwcm9qZWN0IGNhdGVnb3J5IGZpbHRlcnMsIG5hdmlnYXRpb24gYW5kIFNob3BQT1MgcHJldmlldyBzZWxlY3Rpb24gd2VyZSB0ZXN0ZWQgd2l0aCBicm93c2VyIGludGVyYWN0aW9ucy4KClRoZSBwb3J0Zm9saW8gY29udGFpbnMgdXNlci1zdXBwbGllZCBhcnR3b3JrIGFuZCBwcm9mZXNzaW9uYWwgY29udGFjdCBpbmZvcm1hdGlvbi4gTWFucm9wZSBhbmQgU3BhY2UgR3JvdGVzayBmb250IGxpY2Vuc2UgZmlsZXMgYXJlIGluIGBmb250cy9gLgo='))
+          print('Verified all', len(files), 'published source files.')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- .nojekyll README.md *.html *.js style.css fonts images
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish responsive Hassan Chand portfolio"
+            git push origin HEAD:main
+          fi
