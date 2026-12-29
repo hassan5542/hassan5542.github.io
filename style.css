@@ -163,3 +163,6 @@ html{scroll-padding-top:110px}.home-bottom{margin-bottom:18px}.showcase-section{
   .btn:hover, .project-card:hover, .home-project-card:hover, .more-card:hover { transform: none; }
   .hero-scene .float-tile { animation-duration: 8s; }
 }
+
+/* HC brand identity */
+.monogram{padding:0;border:0;background:none;box-shadow:0 6px 14px #0005;overflow:hidden;flex-shrink:0}.monogram img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 64 64">
+  <title>Hassan Chand — HC monogram</title>
+  <defs>
+    <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1f3b60"/><stop offset=".5" stop-color="#0c1c33"/><stop offset="1" stop-color="#080f1d"/></linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c8dbfb"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d0efff"/><stop offset=".48" stop-color="#7bbaff"/><stop offset="1" stop-color="#527df7"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="url(#navy)" stroke="#82acfb" stroke-width="1.4"/>
+  <path d="M16 18V46M29 18V46M16 32H29" fill="none" stroke="url(#silver)" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M53 22.5C50.5 19.9 47.6 19 44.6 19C37.4 19 33.6 24.5 33.6 32S37.4 45 44.6 45C47.9 45 50.8 43.8 53 41" fill="none" stroke="url(#blue)" stroke-width="6.2" stroke-linecap="round"/>
+</svg>
